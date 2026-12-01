@@ -1,0 +1,525 @@
+/* -------------------------------------------------------------------------
+ * Bus Reservation Management System - Stylesheet
+ * Clean, responsive, mobile-friendly layout
+ * ------------------------------------------------------------------------- */
+
+:root {
+    --bg-page: #f3f6fa;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #dbe3ee;
+
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --secondary: #475569;
+    --secondary-hover: #334155;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+
+    --seat-free: #16a34a;
+    --seat-free-bg: #dcfce7;
+    --seat-booked: #dc2626;
+    --seat-booked-bg: #fee2e2;
+    --seat-selected: #2563eb;
+
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 2.5rem;
+}
+
+.container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header */
+.app-header {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 1.25rem 0;
+    margin-bottom: 1.25rem;
+}
+
+.app-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+/* Status Banner */
+.status-banner {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+    word-break: break-word;
+}
+
+.status-info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
+.status-success {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.status-warning {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.status-error {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+/* 1. Dashboard Counts */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat-available .stat-value {
+    color: var(--seat-free);
+}
+
+.stat-booked .stat-value {
+    color: var(--seat-booked);
+}
+
+.stat-waiting .stat-value {
+    color: #d97706;
+}
+
+/* Main Workspace Layout */
+.workspace-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+
+.forms-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Cards */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+}
+
+.workspace-grid .card {
+    margin-bottom: 0;
+}
+
+.card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.card-header h2 {
+    margin-bottom: 0.15rem;
+}
+
+/* 2. 40-Seat Bus Map */
+.seat-legend {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.legend-free {
+    background: var(--seat-free);
+}
+
+.legend-booked {
+    background: var(--seat-booked);
+}
+
+.legend-selected {
+    background: var(--seat-selected);
+}
+
+.bus-front {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 0.45rem;
+    margin-bottom: 0.85rem;
+}
+
+/* 5-track grid: 2 left seats + center aisle + 2 right seats for 10 rows = 40 seats */
+.seat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 20px 1fr 1fr;
+    gap: 0.55rem;
+}
+
+.seat-btn {
+    min-height: 46px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    padding: 0.3rem 0.2rem;
+}
+
+/* Place seats on columns 1, 2 and 4, 5 so column 3 stays an even center aisle */
+.seat-btn:nth-child(4n + 1) {
+    grid-column: 1;
+}
+
+.seat-btn:nth-child(4n + 2) {
+    grid-column: 2;
+}
+
+.seat-btn:nth-child(4n + 3) {
+    grid-column: 4;
+}
+
+.seat-btn:nth-child(4n + 4) {
+    grid-column: 5;
+}
+
+.seat-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.seat-free {
+    background: var(--seat-free-bg);
+    color: #14532d;
+    border-color: var(--seat-free);
+}
+
+.seat-booked {
+    background: var(--seat-booked-bg);
+    color: #7f1d1d;
+    border-color: var(--seat-booked);
+}
+
+.seat-selected {
+    outline: 3px solid var(--seat-selected);
+    outline-offset: 1px;
+}
+
+.seat-subtext {
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+/* Forms */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.9rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    color: var(--text-main);
+    background: #ffffff;
+}
+
+input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: var(--primary);
+}
+
+.input-action-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.input-action-row input {
+    flex: 1;
+}
+
+/* Buttons */
+.btn {
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    width: 100%;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background: var(--secondary-hover);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: var(--danger-hover);
+}
+
+.btn-outline {
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+    background: #f1f5f9;
+}
+
+.hint-text {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.hidden {
+    display: none;
+}
+
+.section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1rem 0;
+}
+
+.result-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    color: var(--text-main);
+}
+
+/* Tables (Mobile-Friendly Horizontal Scroll) */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+    font-size: 0.92rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.empty-cell {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 1.25rem;
+}
+
+/* -------------------------------------------------------------------------
+ * Mobile-Friendly Breakpoints
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 540px) {
+    .container {
+        padding: 0 0.75rem;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .app-header h1 {
+        font-size: 1.25rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .input-action-row {
+        flex-direction: column;
+    }
+
+    .input-action-row .btn {
+        width: 100%;
+    }
+
+    .seat-grid {
+        grid-template-columns: 1fr 1fr 10px 1fr 1fr;
+        gap: 0.35rem;
+    }
+
+    .card-header .btn {
+        width: 100%;
+    }
+}

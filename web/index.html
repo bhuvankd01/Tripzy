@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Reservation Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header: Title and live status feedback from C backend -->
+    <header class="app-header">
+        <div class="container">
+            <h1>Bus Reservation Management System</h1>
+            <p class="subtitle">
+                C Data Structures (40-Seat Array, Passenger Linked List, Waiting Queue) via WebAssembly
+            </p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Status Message Banner (displays messages returned by C functions) -->
+        <div id="status-banner" class="status-banner status-info" role="status" aria-live="polite">
+            Loading WebAssembly module...
+        </div>
+
+        <!-- 1. Dashboard Counts -->
+        <section class="dashboard" aria-label="Reservation Summary">
+            <div class="stat-card">
+                <span class="stat-label">Total Seats</span>
+                <strong id="count-total" class="stat-value">40</strong>
+            </div>
+            <div class="stat-card stat-available">
+                <span class="stat-label">Available Seats</span>
+                <strong id="count-available" class="stat-value">40</strong>
+            </div>
+            <div class="stat-card stat-booked">
+                <span class="stat-label">Booked Seats</span>
+                <strong id="count-booked" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card stat-waiting">
+                <span class="stat-label">Waiting List</span>
+                <strong id="count-waiting" class="stat-value">0</strong>
+            </div>
+        </section>
+
+        <!-- Main Workspace Grid: Seat Map + Forms -->
+        <div class="workspace-grid">
+            <!-- 2. 40-Seat Bus Map (Green = Free, Red = Booked) -->
+            <section class="card seat-map-card" aria-label="Bus Seat Map">
+                <div class="card-header">
+                    <h2>40-Seat Bus Map</h2>
+                    <div class="seat-legend">
+                        <span class="legend-item">
+                            <span class="legend-box legend-free"></span> Free
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box legend-booked"></span> Booked
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-box legend-selected"></span> Selected
+                        </span>
+                    </div>
+                </div>
+
+                <div class="bus-front">Driver / Front</div>
+
+                <!-- Populated dynamically by JS using C's get_seat_ticket_id(1..40) -->
+                <div id="seat-grid" class="seat-grid" aria-label="Seats 1 to 40"></div>
+            </section>
+
+            <!-- Right Column: Booking Form + Search & Cancel -->
+            <div class="forms-column">
+                <!-- 3. Booking Form -->
+                <section class="card" aria-label="Book a Seat">
+                    <h2>Book Seat / Join Waiting List</h2>
+                    <p id="bus-full-notice" class="hint-text hidden">
+                        Bus is full (40/40). Submitting will add the passenger to the waiting list queue.
+                    </p>
+                    <form id="booking-form" novalidate>
+                        <div class="form-group">
+                            <label for="book-seat">Seat Number (1 - 40)</label>
+                            <input
+                                type="number"
+                                id="book-seat"
+                                name="seat"
+                                min="1"
+                                max="40"
+                                placeholder="Click a green seat or enter 1-40"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="book-name">Passenger Name</label>
+                            <input
+                                type="text"
+                                id="book-name"
+                                name="name"
+                                maxlength="63"
+                                placeholder="Enter full name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="book-age">Age (1 - 120)</label>
+                                <input
+                                    type="number"
+                                    id="book-age"
+                                    name="age"
+                                    min="1"
+                                    max="120"
+                                    placeholder="Age"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="book-phone">Phone (7 - 15 digits)</label>
+                                <input
+                                    type="tel"
+                                    id="book-phone"
+                                    name="phone"
+                                    maxlength="15"
+                                    placeholder="e.g. 9876543210"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button type="submit" id="book-submit-btn" class="btn btn-primary" disabled>
+                            Loading WebAssembly...
+                        </button>
+                    </form>
+                </section>
+
+                <!-- 4. Search & Cancel Section -->
+                <section class="card" aria-label="Search and Cancel Ticket">
+                    <h2>Search &amp; Cancel Ticket</h2>
+
+                    <!-- Search by Ticket ID -->
+                    <form id="search-form" class="inline-form" novalidate>
+                        <div class="form-group">
+                            <label for="search-ticket-id">Search by Ticket ID</label>
+                            <div class="input-action-row">
+                                <input
+                                    type="number"
+                                    id="search-ticket-id"
+                                    min="1"
+                                    placeholder="e.g. 1001"
+                                    required
+                                >
+                                <button type="submit" id="search-submit-btn" class="btn btn-secondary" disabled>Search</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Search Output Display -->
+                    <pre id="search-result" class="result-box">Enter a Ticket ID to search passenger details.</pre>
+
+                    <hr class="section-divider">
+
+                    <!-- Cancel by Ticket ID -->
+                    <form id="cancel-form" class="inline-form" novalidate>
+                        <div class="form-group">
+                            <label for="cancel-ticket-id">Cancel Ticket by ID</label>
+                            <div class="input-action-row">
+                                <input
+                                    type="number"
+                                    id="cancel-ticket-id"
+                                    min="1"
+                                    placeholder="e.g. 1001"
+                                    required
+                                >
+                                <button type="submit" id="cancel-submit-btn" class="btn btn-danger" disabled>Cancel Ticket</button>
+                            </div>
+                        </div>
+                        <p class="hint-text">
+                            If someone is waiting in the queue, cancelling automatically assigns the freed seat to the front waiting passenger.
+                        </p>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <!-- 5. Waiting List View (FIFO Linked-List Queue) -->
+        <section class="card" aria-label="Waiting List Queue">
+            <div class="card-header">
+                <div>
+                    <h2>Waiting List Queue</h2>
+                    <p class="hint-text">FIFO queue populated only when all 40 seats are booked.</p>
+                </div>
+                <button type="button" id="dequeue-btn" class="btn btn-secondary" disabled>
+                    Dequeue Front
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Queue Pos</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waiting-list-body">
+                        <tr>
+                            <td colspan="4" class="empty-cell">Waiting list is empty.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. Confirmed Passenger Records Table (Singly Linked List) -->
+        <section class="card" aria-label="Confirmed Passenger Records">
+            <div class="card-header">
+                <div>
+                    <h2>All Confirmed Passenger Records</h2>
+                    <p class="hint-text">Stored in a singly linked list in C.</p>
+                </div>
+                <button type="button" id="reset-btn" class="btn btn-outline" disabled>
+                    Reset System
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Seat No</th>
+                            <th>Passenger Name</th>
+                            <th>Age</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-table-body">
+                        <tr>
+                            <td colspan="5" class="empty-cell">No confirmed passengers yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Emscripten WebAssembly glue script and frontend UI connector -->
+    <script src="wasm/reservation.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
